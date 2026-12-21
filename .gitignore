@@ -27,6 +27,9 @@ dist-ssr
 /.svelte-kit
 /build
 
+# Local SQLite database
+/data
+
 .env
 .env.*
 !.env.example

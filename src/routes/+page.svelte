@@ -24,6 +24,10 @@
     { id: 'site', href: CONTACTS.repo, tags: ['Svelte 5', 'UI5'], wide: true, external: true }
   ];
 
+  const tools = [
+    { id: 'invoices', href: resolve('/invoices'), icon: 'money-bills', tags: ['Svelte 5', 'SQLite', 'PDF'], wide: true }
+  ];
+
   const contacts = [
     { id: 'email', href: `mailto:${CONTACTS.email}`, icon: 'email', subtitle: CONTACTS.email, wide: true },
     { id: 'linkedin', href: CONTACTS.linkedin, icon: 'business-card', external: true },
@@ -34,6 +38,7 @@
   const groups = [
     { id: 'about', tiles: about },
     { id: 'projects', tiles: projects },
+    { id: 'tools', tiles: tools },
     { id: 'contact', tiles: contacts }
   ];
 </script>

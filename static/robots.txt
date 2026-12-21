@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /invoices
+Disallow: /login
+Disallow: /api/
 
 Sitemap: https://toegor.app/sitemap.xml

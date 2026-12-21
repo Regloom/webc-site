@@ -24,6 +24,9 @@ export default {
     themes: { auto: 'Системная', light: 'Светлая', dark: 'Тёмная' },
     language: 'Язык',
     contact: 'Контакты',
+    signIn: 'Войти',
+    signOut: 'Выйти',
+    invoices: 'Инвойсы',
     builtWith: 'Сделано на SvelteKit и UI5 Web Components',
     source: 'Исходный код'
   },
@@ -34,7 +37,7 @@ export default {
       'Forward-deployed engineer по SAP BTP и ИИ. Работаю напрямую с заказчиком, в его реальных системах, без посредников: сам собираю требования, проектирую, разрабатываю, внедряю и сопровождаю решение. Больше 15 лет превращаю банковские и корпоративные процессы в работающие SAP-решения.',
     ai: 'Разработка с ИИ — часть моей ежедневной работы: Claude Code, GitHub Copilot, opencode, MCP и skills.',
     hint: 'Сайт устроен как SAP Fiori launchpad. Выберите плитку.',
-    groups: { about: 'Обо мне', projects: 'Проекты', contact: 'Связаться' }
+    groups: { about: 'Обо мне', projects: 'Проекты', tools: 'Инструменты', contact: 'Связаться' }
   },
 
   tiles: {
@@ -61,6 +64,11 @@ export default {
       title: 'penka',
       subtitle: 'Clean core · с 2023 года',
       description: 'Расширения SAP BTP для SAP Business One — сейчас автоматизация тендеров (GAEB).'
+    },
+    invoices: {
+      title: 'Инвойсы',
+      subtitle: 'Онлайн-конструктор · PDF',
+      description: 'Шаблоны инвойсов для нескольких ИП, пресеты клиентов, live-превью A4 и печать в PDF.'
     },
     github: { title: 'GitHub' },
     email: { title: 'Email' },
@@ -374,6 +382,199 @@ export default {
         'SAP HANA Cloud, CAP и Fiori / SAPUI5',
         'Автоматизация процесса тендеров на основе GAEB — текущий основной фокус'
       ]
+    }
+  },
+
+  auth: {
+    title: 'Вход',
+    signInTitle: 'Вход в аккаунт',
+    signUpTitle: 'Регистрация',
+    subtitle: 'Доступ к личному кабинету и приложению инвойсов',
+    signInTab: 'Вход',
+    signUpTab: 'Регистрация',
+    inviteOnlyNotice: 'Регистрация сейчас открыта только для приглашённых email.',
+    noProvidersNotice: 'OAuth-провайдеры не настроены. Задайте AUTH_GITHUB_ID и AUTH_GITHUB_SECRET (или Google / Apple) в переменных окружения.',
+    continueWith: 'Войти через',
+    orEmail: 'или по email',
+    name: 'Имя',
+    namePlaceholder: 'Ваше имя',
+    email: 'Email',
+    password: 'Пароль',
+    passwordPlaceholder: 'Минимум 8 символов',
+    signInButton: 'Войти',
+    signUpButton: 'Создать аккаунт',
+    loading: 'Подождите…',
+    invalidCredentials: 'Неверный email или пароль.',
+    genericError: 'Ошибка авторизации. Попробуйте ещё раз.'
+  },
+
+  invoices: {
+    title: 'Инвойсы',
+    subtitle: 'Создание, превью и архив инвойсов по вашим ИП и клиентам',
+    navLabel: 'Навигация по инвойсам',
+    nav: {
+      list: 'Все инвойсы',
+      create: 'Новый инвойс',
+      settings: 'Организации и клиенты'
+    },
+    setupPrompt: 'Добавьте свою организацию (ИП), банковский счёт и хотя бы одного клиента, чтобы выставлять инвойсы.',
+    kpiLabel: 'Сводка по инвойсам',
+    kpi: {
+      thisMonth: 'За этот месяц',
+      thisYear: 'За этот год',
+      open: 'В работе (черновик / выставлен)',
+      totalCount: 'Всего инвойсов'
+    },
+    filters: {
+      searchPlaceholder: 'Поиск по номеру, клиенту или услуге…',
+      status: 'Статус',
+      allStatuses: 'Все статусы',
+      allTab: 'Все',
+      unpaidTab: 'Неоплаченные',
+      paidTab: 'Оплаченные',
+      seller: 'Организация (ИП)',
+      allSellers: 'Все организации',
+      client: 'Клиент',
+      allClients: 'Все клиенты'
+    },
+    columns: {
+      number: 'Номер',
+      date: 'Дата',
+      client: 'Клиент',
+      seller: 'Организация',
+      total: 'Сумма',
+      status: 'Статус',
+      actions: 'Действия'
+    },
+    status: {
+      draft: 'Черновик',
+      issued: 'Выставлен',
+      paid: 'Оплачен',
+      cancelled: 'Отменён'
+    },
+    actions: {
+      newInvoice: 'Новый инвойс',
+      newShort: 'Новый',
+      duplicateTooltip: 'Продублировать на новый месяц',
+      open: 'Открыть / Редактировать',
+      print: 'Печать / Сохранить PDF',
+      markPaid: 'Отметить оплаченным',
+      delete: 'Удалить'
+    },
+    empty: 'Инвойсов пока нет. Нажмите «Новый инвойс», чтобы создать первый.',
+    csv: {
+      exportBtn: 'Экспорт CSV',
+      importBtn: 'Импорт CSV',
+      importing: 'Импорт…',
+      cancelBtn: 'Отмена',
+      dialogTitle: 'Импорт инвойсов из CSV',
+      hint: 'Загрузите CSV-файл (разделитель «,» или «;»). Инвойсы с уже существующими номерами пропускаются.',
+      sampleLink: 'Скачать пример CSV',
+      fileLabel: 'CSV-файл',
+      targetClient: 'Клиент (опционально)',
+      targetSeller: 'Организация / ИП (опционально)',
+      targetBank: 'Банковский счёт (опционально)',
+      autoMatch: 'Определять из CSV / по умолчанию',
+      resultToast: 'Импортировано: {imported} (пропущено: {skipped}).'
+    },
+    editor: {
+      newSubtitle: 'Укажите дату, часы и услуги — превью A4 обновляется сразу',
+      invoiceLabel: 'Инвойс',
+      savedMessage: 'Инвойс сохранён.',
+      lockedMessage: 'Инвойс зафиксирован для сохранения исторического снимка. Продублируйте его на новый месяц или верните в черновик для правки.',
+      sections: {
+        meta: 'Реквизиты документа',
+        parties: 'Клиент и организация',
+        items: 'Услуги / Позиции',
+        extras: 'Скидка, налог и примечания'
+      },
+      number: 'Номер инвойса',
+      issueDate: 'Дата выставления',
+      dueDate: 'Срок оплаты (опционально)',
+      currency: 'Валюта',
+      template: 'Шаблон',
+      client: 'Клиент',
+      seller: 'Организация (От кого)',
+      bankAccount: 'Банковский счёт',
+      selectPlaceholder: 'Выберите',
+      useClientDefault: 'Услуга клиента',
+      addItem: 'Добавить строку',
+      itemDescription: 'Описание услуги',
+      quantity: 'Часы / Кол-во',
+      unit: 'Ед.',
+      rate: 'Ставка',
+      amount: 'Сумма',
+      removeItem: 'Удалить строку',
+      total: 'Итого',
+      discount: 'Скидка',
+      taxPercent: 'Налог (%)',
+      notes: 'Комментарий / Примечания',
+      footer: 'Текст в подвале',
+      saveDraft: 'Сохранить черновик',
+      issueInvoice: 'Выставить инвойс',
+      reopenDraft: 'Вернуть в черновик',
+      markPaid: 'Отметить оплаченным',
+      duplicate: 'Продублировать на новый месяц',
+      printPdf: 'Печать / PDF',
+      downloadHtml: 'Скачать HTML',
+      previewTitle: 'Превью A4 в реальном времени'
+    },
+    settings: {
+      title: 'Организации и клиенты',
+      subtitle: 'Управление своими ИП, банковскими реквизитами и пресетами клиентов',
+      saved: 'Сохранено.',
+      messages: {
+        sellerSaved: 'Организация сохранена.',
+        bankSaved: 'Банковский счёт сохранён.',
+        clientSaved: 'Клиент сохранён.'
+      },
+      tabs: {
+        sellers: 'Организации (ИП) и банки',
+        clients: 'Клиенты'
+      },
+      addSeller: 'Добавить организацию (ИП)',
+      editSeller: 'Редактировать организацию',
+      addBank: 'Добавить банковский счёт',
+      editBank: 'Редактировать банковский счёт',
+      addClient: 'Добавить клиента',
+      editClient: 'Редактировать клиента',
+      newBtn: 'Новая запись',
+      saveBtn: 'Сохранить',
+      clearLogo: 'Удалить',
+      createSellerFirst: 'Сначала добавьте хотя бы одну организацию выше.',
+      presets: 'Пресеты',
+      addField: 'Добавить поле',
+      removeField: 'Удалить поле',
+      fieldLabelPlaceholder: 'Название поля (напр. IBAN)',
+      fieldValuePlaceholder: 'Значение',
+      savedSellers: 'Ваши организации',
+      savedBanks: 'Банковские счета',
+      savedClients: 'Клиенты',
+      emptySellers: 'Организаций пока нет.',
+      emptyBanks: 'Банковских счетов пока нет.',
+      emptyClients: 'Клиентов пока нет.',
+      defaultBadge: 'По умолчанию',
+      fields: {
+        label: 'Короткое название',
+        legalName: 'Юр. название (в инвойсе)',
+        address: 'Адрес',
+        phone: 'Телефон',
+        email: 'Email',
+        taxNo: 'ИНН / Tax No',
+        regNo: 'Рег. номер / Reg No',
+        logo: 'Логотип (PNG/JPEG/WebP, до 150 КБ)',
+        isDefault: 'Использовать по умолчанию',
+        sellerProfile: 'Организация (ИП)',
+        currency: 'Валюта',
+        bankLabel: 'Название счёта',
+        clientName: 'Название клиента',
+        defaultRate: 'Ставка по умолчанию',
+        defaultUnit: 'Ед. изм. по умолчанию',
+        defaultDescription: 'Описание услуги по умолчанию',
+        defaultSeller: 'ИП по умолчанию',
+        defaultBank: 'Счёт по умолчанию',
+        defaultTemplate: 'Шаблон по умолчанию'
+      }
     }
   },
 

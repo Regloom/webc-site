@@ -42,6 +42,7 @@ import '@ui5/webcomponents-icons/dist/group.js';
 import '@ui5/webcomponents-icons/dist/home-share.js';
 import '@ui5/webcomponents-icons/dist/internet-browser.js';
 import '@ui5/webcomponents-icons/dist/lead.js';
+import '@ui5/webcomponents-icons/dist/log.js';
 import '@ui5/webcomponents-icons/dist/map.js';
 import '@ui5/webcomponents-icons/dist/measure.js';
 import '@ui5/webcomponents-icons/dist/money-bills.js';

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "svelte": {
+      "url": "https://mcp.svelte.dev/mcp"
+    },
+    "ui5-webcomponents": {
+      "command": "npx",
+      "args": ["-y", "@ui5/webcomponents-mcp-server"]
+    },
+    "drizzle": {
+      "command": "npx",
+      "args": ["--no-install", "drizzle-kit", "mcp"]
+    }
+  }
+}

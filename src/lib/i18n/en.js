@@ -24,6 +24,9 @@ export default {
     themes: { auto: 'System', light: 'Light', dark: 'Dark' },
     language: 'Language',
     contact: 'Contact',
+    signIn: 'Sign in',
+    signOut: 'Sign out',
+    invoices: 'Invoices',
     builtWith: 'Built with SvelteKit and UI5 Web Components',
     source: 'Source code'
   },
@@ -34,7 +37,7 @@ export default {
       "Forward-deployed engineer for SAP BTP and AI. I work directly with the client, inside their real systems — no layers in between: I gather requirements, design, build, deploy and support the solution myself. 15+ years of turning banking and enterprise processes into working SAP solutions.",
     ai: 'AI-assisted development is part of my daily workflow: Claude Code, GitHub Copilot, opencode, MCP and skills.',
     hint: 'This site is built like an SAP Fiori launchpad. Pick a tile to start.',
-    groups: { about: 'About me', projects: 'Projects', contact: 'Get in touch' }
+    groups: { about: 'About me', projects: 'Projects', tools: 'Apps & tools', contact: 'Get in touch' }
   },
 
   tiles: {
@@ -61,6 +64,11 @@ export default {
       title: 'penka',
       subtitle: 'Clean core · since 2023',
       description: 'SAP BTP extensions for SAP Business One — now automating the tender process (GAEB).'
+    },
+    invoices: {
+      title: 'Invoices',
+      subtitle: 'Online invoice builder · PDF',
+      description: 'Multi-entity invoice templates with live A4 preview, client presets and printable PDF export.'
     },
     github: { title: 'GitHub' },
     email: { title: 'Email' },
@@ -374,6 +382,199 @@ export default {
         'SAP HANA Cloud, CAP and Fiori / SAPUI5',
         'Tender process automation based on GAEB — the current main focus'
       ]
+    }
+  },
+
+  auth: {
+    title: 'Sign in',
+    signInTitle: 'Sign in',
+    signUpTitle: 'Create account',
+    subtitle: 'Access your private workspace and online invoice builder',
+    signInTab: 'Sign in',
+    signUpTab: 'Register',
+    inviteOnlyNotice: 'Registration is currently limited to invited email addresses.',
+    noProvidersNotice: 'No OAuth providers configured. Set AUTH_GITHUB_ID / AUTH_GITHUB_SECRET (or Google / Apple) in environment variables.',
+    continueWith: 'Continue with',
+    orEmail: 'or with email',
+    name: 'Name',
+    namePlaceholder: 'Your name',
+    email: 'Email',
+    password: 'Password',
+    passwordPlaceholder: 'At least 8 characters',
+    signInButton: 'Sign in',
+    signUpButton: 'Create account',
+    loading: 'Please wait…',
+    invalidCredentials: 'Invalid email or password.',
+    genericError: 'Authentication failed. Please try again.'
+  },
+
+  invoices: {
+    title: 'Invoices',
+    subtitle: 'Create, preview and archive client invoices across your organizations',
+    navLabel: 'Invoices navigation',
+    nav: {
+      list: 'All invoices',
+      create: 'New invoice',
+      settings: 'Organizations & clients'
+    },
+    setupPrompt: 'Add your organization (IE), bank account and at least one client to start issuing invoices.',
+    kpiLabel: 'Invoice summary',
+    kpi: {
+      thisMonth: 'This month',
+      thisYear: 'This year',
+      open: 'Open (draft / issued)',
+      totalCount: 'Total invoices'
+    },
+    filters: {
+      searchPlaceholder: 'Search by number, client or service…',
+      status: 'Status',
+      allStatuses: 'All statuses',
+      allTab: 'All',
+      unpaidTab: 'Unpaid',
+      paidTab: 'Paid',
+      seller: 'Organization',
+      allSellers: 'All organizations',
+      client: 'Client',
+      allClients: 'All clients'
+    },
+    columns: {
+      number: 'Number',
+      date: 'Date',
+      client: 'Client',
+      seller: 'Organization',
+      total: 'Total',
+      status: 'Status',
+      actions: 'Actions'
+    },
+    status: {
+      draft: 'Draft',
+      issued: 'Issued',
+      paid: 'Paid',
+      cancelled: 'Cancelled'
+    },
+    actions: {
+      newInvoice: 'New invoice',
+      newShort: 'New',
+      duplicateTooltip: 'Duplicate for new month',
+      open: 'Open / Edit',
+      print: 'Print / Save PDF',
+      markPaid: 'Mark as paid',
+      delete: 'Delete'
+    },
+    empty: 'No invoices yet. Click "New invoice" to create your first one.',
+    csv: {
+      exportBtn: 'Export CSV',
+      importBtn: 'Import CSV',
+      importing: 'Importing…',
+      cancelBtn: 'Cancel',
+      dialogTitle: 'Import invoices from CSV',
+      hint: 'Upload a CSV file (comma or semicolon separated). Duplicate invoice numbers are skipped automatically.',
+      sampleLink: 'Download sample CSV',
+      fileLabel: 'CSV file',
+      targetClient: 'Client (optional override)',
+      targetSeller: 'Organization / IE (optional)',
+      targetBank: 'Bank account (optional)',
+      autoMatch: 'Auto-match from CSV / defaults',
+      resultToast: 'Imported {imported} invoices ({skipped} skipped).'
+    },
+    editor: {
+      newSubtitle: 'Fill in date, hours and services — A4 preview updates live',
+      invoiceLabel: 'Invoice',
+      savedMessage: 'Invoice saved.',
+      lockedMessage: 'This invoice is locked to preserve its historical snapshot. Duplicate it for a new month or reopen as draft to edit.',
+      sections: {
+        meta: 'Document details',
+        parties: 'Client & organization',
+        items: 'Services / Products',
+        extras: 'Discounts, tax & notes'
+      },
+      number: 'Invoice number',
+      issueDate: 'Issue date',
+      dueDate: 'Due date (optional)',
+      currency: 'Currency',
+      template: 'Template',
+      client: 'Client',
+      seller: 'Organization (From)',
+      bankAccount: 'Bank account',
+      selectPlaceholder: 'Select',
+      useClientDefault: 'Client default',
+      addItem: 'Add line',
+      itemDescription: 'Description',
+      quantity: 'Qty / Hours',
+      unit: 'Unit',
+      rate: 'Rate',
+      amount: 'Amount',
+      removeItem: 'Remove line',
+      total: 'Total',
+      discount: 'Discount amount',
+      taxPercent: 'Tax (%)',
+      notes: 'Notes / Comments',
+      footer: 'Footer text',
+      saveDraft: 'Save draft',
+      issueInvoice: 'Issue invoice',
+      reopenDraft: 'Reopen as draft',
+      markPaid: 'Mark paid',
+      duplicate: 'Duplicate for new month',
+      printPdf: 'Print / Save PDF',
+      downloadHtml: 'Download HTML',
+      previewTitle: 'Live A4 preview'
+    },
+    settings: {
+      title: 'Organizations & clients',
+      subtitle: 'Manage your legal entities (IE), bank accounts and client defaults',
+      saved: 'Saved.',
+      messages: {
+        sellerSaved: 'Organization saved.',
+        bankSaved: 'Bank account saved.',
+        clientSaved: 'Client saved.'
+      },
+      tabs: {
+        sellers: 'Organizations & banks',
+        clients: 'Clients'
+      },
+      addSeller: 'Add organization (IE)',
+      editSeller: 'Edit organization',
+      addBank: 'Add bank account',
+      editBank: 'Edit bank account',
+      addClient: 'Add client',
+      editClient: 'Edit client',
+      newBtn: 'New',
+      saveBtn: 'Save',
+      clearLogo: 'Remove',
+      createSellerFirst: 'Create an organization above before adding bank accounts.',
+      presets: 'Presets',
+      addField: 'Add field',
+      removeField: 'Remove field',
+      fieldLabelPlaceholder: 'Field label (e.g. IBAN)',
+      fieldValuePlaceholder: 'Value',
+      savedSellers: 'Your organizations',
+      savedBanks: 'Bank accounts',
+      savedClients: 'Clients',
+      emptySellers: 'No organizations yet.',
+      emptyBanks: 'No bank accounts yet.',
+      emptyClients: 'No clients yet.',
+      defaultBadge: 'Default',
+      fields: {
+        label: 'Short label',
+        legalName: 'Legal name (on invoice)',
+        address: 'Address',
+        phone: 'Phone',
+        email: 'Email',
+        taxNo: 'Tax No',
+        regNo: 'Registration No',
+        logo: 'Logo (PNG/JPEG/WebP, max 150 KB)',
+        isDefault: 'Set as default',
+        sellerProfile: 'Organization',
+        currency: 'Currency',
+        bankLabel: 'Account label',
+        clientName: 'Client legal name',
+        defaultRate: 'Default rate',
+        defaultUnit: 'Default unit',
+        defaultDescription: 'Default service description',
+        defaultSeller: 'Default organization',
+        defaultBank: 'Default bank account',
+        defaultTemplate: 'Default template'
+      }
     }
   },
 
