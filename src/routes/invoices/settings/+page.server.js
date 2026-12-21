@@ -1,7 +1,10 @@
 import { fail } from '@sveltejs/kit';
 import { toCents } from '#lib/invoices/calculations.js';
 import { getSyncDb } from '#lib/server/db/index.js';
-import { createInvoiceRepositories } from '#lib/server/invoices/repositories.js';
+import { createInvoiceRepositories, isUnlimitedEmail } from '#lib/server/invoices/repositories.js';
+
+const reposFor = (user) =>
+  createInvoiceRepositories(getSyncDb(), { unlimited: isUnlimitedEmail(user?.email) });
 
 export const load = async ({ locals }) => {
   const repos = createInvoiceRepositories(getSyncDb());
@@ -19,7 +22,7 @@ export const load = async ({ locals }) => {
 export const actions = {
   saveSeller: async ({ locals, request }) => {
     const form = await request.formData();
-    const repos = createInvoiceRepositories(getSyncDb());
+    const repos = reposFor(locals.user);
     const logoAction = String(form.get('logoAction') ?? 'keep');
     const logoDataUrl = String(form.get('logoDataUrl') ?? '');
 
@@ -54,7 +57,7 @@ export const actions = {
 
   saveBank: async ({ locals, request }) => {
     const form = await request.formData();
-    const repos = createInvoiceRepositories(getSyncDb());
+    const repos = reposFor(locals.user);
     let fields = [];
     try {
       fields = JSON.parse(String(form.get('fieldsJson') ?? '[]'));
@@ -88,7 +91,7 @@ export const actions = {
 
   saveClient: async ({ locals, request }) => {
     const form = await request.formData();
-    const repos = createInvoiceRepositories(getSyncDb());
+    const repos = reposFor(locals.user);
 
     try {
       await repos.upsertClient(locals.user.id, {

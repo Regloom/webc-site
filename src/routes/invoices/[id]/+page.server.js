@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { getSyncDb } from '#lib/server/db/index.js';
-import { createInvoiceRepositories } from '#lib/server/invoices/repositories.js';
+import { createInvoiceRepositories, isUnlimitedEmail } from '#lib/server/invoices/repositories.js';
 
 export const load = async ({ locals, params }) => {
   const repos = createInvoiceRepositories(getSyncDb());
@@ -63,7 +63,9 @@ export const actions = {
   },
 
   duplicate: async ({ locals, params }) => {
-    const repos = createInvoiceRepositories(getSyncDb());
+    const repos = createInvoiceRepositories(getSyncDb(), {
+      unlimited: isUnlimitedEmail(locals.user.email)
+    });
     let copy;
     try {
       copy = await repos.duplicateInvoice(locals.user.id, params.id);

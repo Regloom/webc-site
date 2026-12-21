@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 import {
   computeInvoiceTotals,
   INVOICE_STATUSES,
@@ -12,6 +12,44 @@ import { bankAccounts, clients, invoices, sellerProfiles } from '../db/schema.js
 
 const newId = () => crypto.randomUUID();
 const nowMs = () => Date.now();
+
+/**
+ * Parse a positive integer env var with a fallback default.
+ * @param {string} key
+ * @param {number} fallback
+ */
+function envLimit(key, fallback) {
+  const raw = Number.parseInt(process.env[key] ?? '', 10);
+  return Number.isFinite(raw) && raw > 0 ? raw : fallback;
+}
+
+/**
+ * Check whether an email is exempted from per-user quotas via UNLIMITED_EMAILS.
+ * @param {string | null | undefined} email
+ */
+export function isUnlimitedEmail(email) {
+  if (!email) return false;
+  const list = (process.env.UNLIMITED_EMAILS ?? '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  return list.includes(String(email).trim().toLowerCase());
+}
+
+/**
+ * Per-user resource quotas (overridable via CapRover env vars).
+ */
+export function getDefaultUserLimits() {
+  return {
+    unlimited: false,
+    maxSellers: envLimit('MAX_SELLERS_PER_USER', 5),
+    maxBanks: envLimit('MAX_BANKS_PER_USER', 15),
+    maxClients: envLimit('MAX_CLIENTS_PER_USER', 50),
+    maxInvoices: envLimit('MAX_INVOICES_PER_USER', 500),
+    maxItemsPerInvoice: envLimit('MAX_ITEMS_PER_INVOICE', 50),
+    maxNotesLength: 4000
+  };
+}
 
 /**
  * Safely parse JSON with a fallback value.
@@ -46,11 +84,21 @@ export function normalizeBankFields(raw) {
 
 /**
  * Create tenant-isolated invoice domain repositories bound to a Drizzle DB instance.
- * Every read and write strictly enforces `userId` ownership.
+ * Every read and write strictly enforces `userId` ownership and per-user quotas.
  *
  * @param {any} db
+ * @param {Partial<ReturnType<typeof getDefaultUserLimits>>} [customLimits]
  */
-export function createInvoiceRepositories(db) {
+export function createInvoiceRepositories(db, customLimits = {}) {
+  const limits = { ...getDefaultUserLimits(), ...customLimits };
+
+  async function countForUser(table, userId) {
+    const rows = await db
+      .select({ value: count() })
+      .from(table)
+      .where(eq(table.userId, userId));
+    return Number(rows[0]?.value ?? 0);
+  }
   // -------------------------------------------------------------------------
   // Seller Profiles (Organizations / ИП)
   // -------------------------------------------------------------------------
@@ -116,6 +164,9 @@ export function createInvoiceRepositories(db) {
     }
 
     const existingList = await listSellerProfiles(userId);
+    if (!limits.unlimited && existingList.length >= limits.maxSellers) {
+      throw new Error(`Limit reached: maximum ${limits.maxSellers} organizations per account.`);
+    }
     const id = newId();
     await db.insert(sellerProfiles).values({
       id,
@@ -203,6 +254,13 @@ export function createInvoiceRepositories(db) {
         })
         .where(and(eq(bankAccounts.id, input.id), eq(bankAccounts.userId, userId)));
       return getBankAccount(userId, input.id);
+    }
+
+    if (!limits.unlimited) {
+      const totalBanks = await countForUser(bankAccounts, userId);
+      if (totalBanks >= limits.maxBanks) {
+        throw new Error(`Limit reached: maximum ${limits.maxBanks} bank accounts per account.`);
+      }
     }
 
     const existingForSeller = await db
@@ -301,6 +359,13 @@ export function createInvoiceRepositories(db) {
         .set(record)
         .where(and(eq(clients.id, input.id), eq(clients.userId, userId)));
       return getClient(userId, input.id);
+    }
+
+    if (!limits.unlimited) {
+      const totalClients = await countForUser(clients, userId);
+      if (totalClients >= limits.maxClients) {
+        throw new Error(`Limit reached: maximum ${limits.maxClients} clients per account.`);
+      }
     }
 
     const id = newId();
@@ -428,6 +493,17 @@ export function createInvoiceRepositories(db) {
     if (totals.items.length === 0) {
       throw new Error('At least one line item is required.');
     }
+    if (!limits.unlimited && totals.items.length > limits.maxItemsPerInvoice) {
+      throw new Error(`Limit reached: maximum ${limits.maxItemsPerInvoice} line items per invoice.`);
+    }
+
+    const notes = String(payload.notes ?? '').trim();
+    if (notes.length > limits.maxNotesLength) {
+      throw new Error(`Notes must be shorter than ${limits.maxNotesLength} characters.`);
+    }
+    const footerText = String(payload.footerText ?? 'Thank you for choosing our services.')
+      .trim()
+      .slice(0, 500);
 
     const snapshot = {
       number,
@@ -443,8 +519,8 @@ export function createInvoiceRepositories(db) {
       taxRateBps: totals.taxRateBps,
       taxCents: totals.taxCents,
       totalCents: totals.totalCents,
-      notes: String(payload.notes ?? '').trim(),
-      footerText: String(payload.footerText ?? 'Thank you for choosing our services.').trim()
+      notes,
+      footerText
     };
 
     return {
@@ -463,6 +539,12 @@ export function createInvoiceRepositories(db) {
   }
 
   async function createInvoice(userId, payload) {
+    if (!limits.unlimited) {
+      const totalInvoices = await countForUser(invoices, userId);
+      if (totalInvoices >= limits.maxInvoices) {
+        throw new Error(`Limit reached: maximum ${limits.maxInvoices} invoices per account.`);
+      }
+    }
     const data = await buildValidatedInvoiceData(userId, payload);
     const id = newId();
     const ts = nowMs();

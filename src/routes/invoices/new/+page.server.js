@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { getSyncDb } from '#lib/server/db/index.js';
-import { createInvoiceRepositories } from '#lib/server/invoices/repositories.js';
+import { createInvoiceRepositories, isUnlimitedEmail } from '#lib/server/invoices/repositories.js';
 
 export const load = async ({ locals }) => {
   const repos = createInvoiceRepositories(getSyncDb());
@@ -29,7 +29,9 @@ export const actions = {
       return fail(400, { error: 'Invalid invoice payload.' });
     }
 
-    const repos = createInvoiceRepositories(getSyncDb());
+    const repos = createInvoiceRepositories(getSyncDb(), {
+      unlimited: isUnlimitedEmail(locals.user.email)
+    });
     let created;
     try {
       created = await repos.createInvoice(locals.user.id, { ...payload, status });

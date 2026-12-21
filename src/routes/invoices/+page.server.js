@@ -1,7 +1,10 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { groupCsvRowsToInvoices, parseCsv } from '#lib/invoices/csv.js';
 import { getSyncDb } from '#lib/server/db/index.js';
-import { createInvoiceRepositories } from '#lib/server/invoices/repositories.js';
+import { createInvoiceRepositories, isUnlimitedEmail } from '#lib/server/invoices/repositories.js';
+
+const reposFor = (user) =>
+  createInvoiceRepositories(getSyncDb(), { unlimited: isUnlimitedEmail(user?.email) });
 
 export const load = async ({ locals }) => {
   const repos = createInvoiceRepositories(getSyncDb());
@@ -23,7 +26,7 @@ export const actions = {
     const id = String(form.get('id') ?? '');
     if (!id) return fail(400, { error: 'Missing invoice id' });
 
-    const repos = createInvoiceRepositories(getSyncDb());
+    const repos = reposFor(locals.user);
     let copy;
     try {
       copy = await repos.duplicateInvoice(locals.user.id, id);
@@ -79,15 +82,16 @@ export const actions = {
       return fail(400, { error: 'CSV file has no data rows.' });
     }
 
+    const unlimited = isUnlimitedEmail(locals.user.email);
     const { invoices: parsedInvoices, errors: parseErrors } = groupCsvRowsToInvoices(rows);
     if (parsedInvoices.length === 0) {
       return fail(400, { error: parseErrors[0] || 'No valid invoices found in CSV.' });
     }
-    if (parsedInvoices.length > 500) {
+    if (!unlimited && parsedInvoices.length > 500) {
       return fail(400, { error: 'Maximum 500 invoices per CSV import.' });
     }
 
-    const repos = createInvoiceRepositories(getSyncDb());
+    const repos = reposFor(locals.user);
     const userId = locals.user.id;
     const [existingInvoices, sellerProfiles, bankAccounts, clients] = await Promise.all([
       repos.listInvoices(userId),

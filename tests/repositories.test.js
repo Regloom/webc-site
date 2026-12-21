@@ -146,3 +146,87 @@ test('issued invoice snapshot stays immutable when client or bank changes, and d
     client.close();
   }
 });
+
+test('per-user quotas enforce limits independently per user while allowing updates', async () => {
+  const { db, client } = await setupUsersAndRepos();
+  const repos = createInvoiceRepositories(db, {
+    maxSellers: 1,
+    maxBanks: 1,
+    maxClients: 1,
+    maxInvoices: 1,
+    maxItemsPerInvoice: 2
+  });
+
+  try {
+    const seller = await repos.upsertSellerProfile('user-a', { label: 'S1', legalName: 'Seller 1' });
+    await assert.rejects(
+      () => repos.upsertSellerProfile('user-a', { label: 'S2', legalName: 'Seller 2' }),
+      /maximum 1 organizations/i
+    );
+    // Updating existing record still works at the quota ceiling
+    await repos.upsertSellerProfile('user-a', { id: seller.id, label: 'S1 Updated', legalName: 'Seller 1' });
+
+    await repos.upsertBankAccount('user-a', { sellerProfileId: seller.id, label: 'B1', fields: [] });
+    await assert.rejects(
+      () => repos.upsertBankAccount('user-a', { sellerProfileId: seller.id, label: 'B2', fields: [] }),
+      /maximum 1 bank accounts/i
+    );
+
+    await repos.upsertClient('user-a', { name: 'C1' });
+    await assert.rejects(() => repos.upsertClient('user-a', { name: 'C2' }), /maximum 1 clients/i);
+
+    // Too many line items rejected
+    await assert.rejects(
+      () =>
+        repos.createInvoice('user-a', {
+          number: '2026-012-1',
+          issueDate: '2026-12-21',
+          items: [
+            { description: 'A', quantity: 1, rateCents: 100 },
+            { description: 'B', quantity: 1, rateCents: 100 },
+            { description: 'C', quantity: 1, rateCents: 100 }
+          ]
+        }),
+      /maximum 2 line items/i
+    );
+
+    await repos.createInvoice('user-a', {
+      number: '2026-012-1',
+      issueDate: '2026-12-21',
+      items: [{ description: 'A', quantity: 1, rateCents: 100 }]
+    });
+    await assert.rejects(
+      () =>
+        repos.createInvoice('user-a', {
+          number: '2026-012-2',
+          issueDate: '2026-12-21',
+          items: [{ description: 'B', quantity: 1, rateCents: 100 }]
+        }),
+      /maximum 1 invoices/i
+    );
+
+    // User B still has their own full quota
+    const invB = await repos.createInvoice('user-b', {
+      number: '2026-012-1',
+      issueDate: '2026-12-21',
+      items: [{ description: 'Own', quantity: 1, rateCents: 100 }]
+    });
+    assert.equal(invB.number, '2026-012-1');
+
+    // Unlimited user bypasses all quotas
+    const unlimitedRepos = createInvoiceRepositories(db, {
+      unlimited: true,
+      maxSellers: 1,
+      maxInvoices: 1
+    });
+    await unlimitedRepos.upsertSellerProfile('user-a', { label: 'S2 Unlimited', legalName: 'Seller 2' });
+    const invA2 = await unlimitedRepos.createInvoice('user-a', {
+      number: '2026-012-2',
+      issueDate: '2026-12-21',
+      items: [{ description: 'Unlimited', quantity: 1, rateCents: 100 }]
+    });
+    assert.equal(invA2.number, '2026-012-2');
+  } finally {
+    client.close();
+  }
+});
