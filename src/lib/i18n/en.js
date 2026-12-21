@@ -592,7 +592,7 @@ export default {
         ]
       },
       {
-        title: '2. Sign-in and OAuth (Google / GitHub)',
+        title: '2. Sign-in and OAuth (Google / GitHub / LinkedIn)',
         paragraphs: [
           'If you sign in to use the Invoices application, we receive only the basic profile information provided by your OAuth provider (name, email address, and optional avatar) and store an HttpOnly session cookie.',
           'We do not access your Google Drive, Gmail, GitHub repositories, or any other external data.'

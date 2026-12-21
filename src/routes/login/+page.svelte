@@ -27,6 +27,7 @@
   const PROVIDER_LABELS = {
     google: 'Google',
     github: 'GitHub',
+    linkedin: 'LinkedIn',
     apple: 'Apple'
   };
 
@@ -67,7 +68,7 @@
     }
   }
 
-  /** @param {'google' | 'github' | 'apple'} provider */
+  /** @param {'google' | 'github' | 'linkedin' | 'apple'} provider */
   async function signInWithProvider(provider) {
     errorMessage = '';
     loading = true;

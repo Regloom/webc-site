@@ -31,13 +31,14 @@ export function isEmailAuthEnabled() {
 
 /**
  * Return configured OAuth providers so the login UI only renders active buttons.
- * @returns {Array<'google' | 'github' | 'apple'>}
+ * @returns {Array<'google' | 'github' | 'linkedin' | 'apple'>}
  */
 export function getEnabledProviders() {
-  /** @type {Array<'google' | 'github' | 'apple'>} */
+  /** @type {Array<'google' | 'github' | 'linkedin' | 'apple'>} */
   const list = [];
   if (readEnv('AUTH_GOOGLE_ID') && readEnv('AUTH_GOOGLE_SECRET')) list.push('google');
   if (readEnv('AUTH_GITHUB_ID') && readEnv('AUTH_GITHUB_SECRET')) list.push('github');
+  if (readEnv('AUTH_LINKEDIN_ID') && readEnv('AUTH_LINKEDIN_SECRET')) list.push('linkedin');
   if (readEnv('AUTH_APPLE_ID') && readEnv('AUTH_APPLE_SECRET')) list.push('apple');
   return list;
 }
@@ -63,6 +64,12 @@ export function getAuth() {
     socialProviders.github = {
       clientId: readEnv('AUTH_GITHUB_ID'),
       clientSecret: readEnv('AUTH_GITHUB_SECRET')
+    };
+  }
+  if (readEnv('AUTH_LINKEDIN_ID') && readEnv('AUTH_LINKEDIN_SECRET')) {
+    socialProviders.linkedin = {
+      clientId: readEnv('AUTH_LINKEDIN_ID'),
+      clientSecret: readEnv('AUTH_LINKEDIN_SECRET')
     };
   }
   if (readEnv('AUTH_APPLE_ID') && readEnv('AUTH_APPLE_SECRET')) {
@@ -96,7 +103,7 @@ export function getAuth() {
     account: {
       accountLinking: {
         enabled: true,
-        trustedProviders: ['google', 'github', 'apple']
+        trustedProviders: ['google', 'github', 'linkedin', 'apple']
       }
     },
     databaseHooks: {
