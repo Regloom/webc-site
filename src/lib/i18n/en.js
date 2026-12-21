@@ -28,7 +28,8 @@ export default {
     signOut: 'Sign out',
     invoices: 'Invoices',
     builtWith: 'Built with SvelteKit and UI5 Web Components',
-    source: 'Source code'
+    source: 'Source code',
+    privacy: 'Privacy'
   },
 
   home: {
@@ -576,6 +577,37 @@ export default {
         defaultTemplate: 'Default template'
       }
     }
+  },
+
+  privacy: {
+    title: 'Privacy Policy',
+    subtitle: 'How toegor.app handles cookies, sign-in and invoice data',
+    description: 'Privacy Policy for toegor.app and its online invoice builder.',
+    sections: [
+      {
+        title: '1. Public website',
+        paragraphs: [
+          'Browsing the public portfolio pages does not require an account and does not use third-party advertising trackers.',
+          'Only two functional cookies (lang and theme) are stored to remember your preferred language and light/dark appearance.'
+        ]
+      },
+      {
+        title: '2. Sign-in and OAuth (Google / GitHub)',
+        paragraphs: [
+          'If you sign in to use the Invoices application, we receive only the basic profile information provided by your OAuth provider (name, email address, and optional avatar) and store an HttpOnly session cookie.',
+          'We do not access your Google Drive, Gmail, GitHub repositories, or any other external data.'
+        ]
+      },
+      {
+        title: '3. Invoice data & isolation',
+        paragraphs: [
+          'Organizations, bank details, clients, and invoices you create are stored in a private database scoped strictly to your user account and are never sold or shared with third parties.',
+          'You can export your invoices at any time as CSV or HTML.'
+        ]
+      }
+    ],
+    contactTitle: '4. Data deletion & contact',
+    contactText: 'To request deletion of your account and all associated invoice data, email '
   },
 
   notFound: {

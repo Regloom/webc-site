@@ -155,7 +155,8 @@
   <span>© {new Date().getFullYear()} {t.shell.name}</span>
   <span>
     {t.shell.builtWith} ·
-    <a href={CONTACTS.repo} target="_blank" rel="noopener noreferrer">{t.shell.source}</a>
+    <a href={CONTACTS.repo} target="_blank" rel="noopener noreferrer">{t.shell.source}</a> ·
+    <a href={resolve('/privacy')}>{t.shell.privacy}</a>
   </span>
 </footer>
 

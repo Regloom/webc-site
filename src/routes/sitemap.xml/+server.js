@@ -1,7 +1,7 @@
 import { DEFAULT_LANG, LANGS, localizedUrl } from '#lib/config.js';
 import { PROJECTS } from '#lib/projects.js';
 
-const PAGES = ['/', '/me', '/experience', '/services', ...Object.keys(PROJECTS).map((slug) => `/projects/${slug}`)];
+const PAGES = ['/', '/me', '/experience', '/services', '/privacy', ...Object.keys(PROJECTS).map((slug) => `/projects/${slug}`)];
 
 /** Every language version gets its own <url>, each listing all alternates (as Google recommends). */
 export function GET() {
